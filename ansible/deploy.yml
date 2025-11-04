@@ -1,0 +1,30 @@
+- hosts: all
+  become: yes
+  tasks:
+    - name: Install Docker
+      yum:
+        name: docker
+        state: present
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Pull Weather App Image
+      docker_image:
+        name: weather-app
+        tag: latest
+        source: pull
+
+    - name: Run Container
+      docker_container:
+        name: weather
+        image: weather-app:latest
+        state: started
+        restart_policy: always
+        ports:
+          - "80:5000"
+        env:
+          OPENWEATHER_API_KEY: "your_api_key"
